@@ -1,0 +1,7 @@
+{
+  "name": "echo-whale",
+  "private": true,
+  "scripts": {
+    "test": "node mem.mjs selfcheck && node facts/demo.mjs"
+  }
+}
