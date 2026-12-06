@@ -1,20 +1,34 @@
 # 回声鲸鱼 · Echo Whale
 
-回声鲸鱼是一个用 Markdown 保存和检索本地记忆的工具。基础命令可以按问题挑出相关片段，另有一个结论表预览，用于处理规则更新和撤销。
+回声鲸鱼用本地 Markdown 保存 AI 的记忆和项目决定。比如周报从周一改到周五，结论表会把周五的决定交给 AI，并排除已经被替代或撤销的条目。
 
-Echo Whale is a local Markdown memory tool. The standalone fact-table demo shows how updated or withdrawn decisions are excluded from the context an AI receives.
+Echo Whale is a local Markdown memory tool. Its fact-table preview resolves superseded and withdrawn decisions before they reach the AI context.
 
 ## 结论表预览
 
-给 AI 准备项目背景时，结论表会排除已被替代或撤销的条目。这个预览复用了 2026 年 11 月本机回声的结论表模块，通过独立命令演示。v0.3.1 的 `mem.mjs query` 仍查询原来的 Markdown 主题文件。
+克隆或下载仓库，在根目录用 Node.js 运行，无需安装依赖或连接模型。
 
 ```sh
 node facts/demo.mjs
 ```
 
-示例先把周报发布日期从周一改成周五，再撤销「附上构建记录」的要求，输出中只保留「每周五发布项目周报」。第二次运行读取一份原话填错的撤销记录，检查器会报出编号与原话不一致，并按演示配置暂停输出上下文。
+| 示例输入 | 处理结果 |
+| --- | --- |
+| F-01 原定周一发周报，F-02 改为周五 | F-02 替代 F-01 |
+| F-03 要求附上构建记录，随后被明确撤销 | 输出排除 F-03 |
+| 另一份撤销记录里，F-03 的编号与原话对不上 | 检查器报告错位，演示暂停输出上下文 |
 
-可以修改 [结论表](facts/examples/facts.md)、[正常撤销记录](facts/examples/revocations.md) 和 [错误撤销记录](facts/examples/revocations-mismatched.md) 查看结果。演示只用 Node.js，无需安装依赖或连接模型。
+命令实跑输出
+
+```text
+- 校验：异常0，待核0；未配2；未入0
+- [F-02] 每周五发布项目周报。
+- 容量：—
+
+撤销错位示例：撤销记录 id 与原话错位，未撤销（F-03@3）。本次暂停输出上下文。
+```
+
+演示使用虚构的 [结论表](facts/examples/facts.md)、[正常撤销记录](facts/examples/revocations.md) 和 [错误撤销记录](facts/examples/revocations-mismatched.md)。[结论表模块](facts/facts-core.mjs) 负责筛选当前有效条目，[时态检查器](facts/temporal-check.mjs) 负责报告记录不一致。两者组成独立预览。日常按关键词查笔记可用下方的 `mem.mjs query`。
 
 ## 基础记忆工具
 
